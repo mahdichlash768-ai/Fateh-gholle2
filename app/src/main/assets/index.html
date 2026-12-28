@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>فاتح قله</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="c" aria-label="جهان سه‌بعدی بازی"></canvas>
+<canvas id="rain" aria-hidden="true"></canvas>
+<nav id="menu">
+<h1>فاتح <em>قله</em></h1>
+<div id="wallet"></div>
+<button class="go" data-a="play">▶ شروع ماجراجویی</button>
+<div class="grid">
+<button data-p="garage">گاراژ</button><button data-p="vehicles">خودروها</button>
+<button data-p="custom">شخصی‌سازی</button><button data-a="map">نقشه</button>
+<button data-p="missions">مأموریت‌ها</button><button data-p="settings">تنظیمات</button>
+<button data-p="help">راهنما</button><button data-p="credits">سازندگان</button>
+</div>
+</nav>
+<div id="panel" hidden></div>
+<div id="pad" hidden>
+<div id="hud">
+<div class="g"><span>⛽ بنزین</span><b><i id="g-fuel"></i></b></div>
+<div class="g"><span>بدنه</span><b><i id="g-hp"></i></b></div>
+<div class="g"><span>گیر</span><b><i id="g-bog"></i></b></div>
+<div id="speed"></div></div>
+<canvas id="mini" width="168" height="168" aria-label="نقشه کوچک"></canvas>
+<div id="info" aria-live="polite"></div>
+<div id="tools"></div>
+<div class="stick" id="drive" role="application" aria-label="جوی‌استیک رانندگی"><i></i></div>
+<div id="wheel" role="application" aria-label="فرمان"><svg viewBox="0 0 100 100" width="100%" height="100%" fill="none"><circle cx="50" cy="50" r="43" stroke="#1b1d20" stroke-width="12"/><circle cx="50" cy="50" r="43" stroke="#c6ccd2" stroke-width="2"/><path d="M9 50h30M61 50h30M50 61v30" stroke="#c6ccd2" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="#ff8a1f"/><path d="M50 3v10" stroke="#ffd23f" stroke-width="6"/></svg></div>
+<div id="pedals">
+<button id="hand" aria-label="ترمز دستی"><svg width="30" height="36" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-linecap="round"><path d="M10 34L28 14" stroke-width="5"/><path d="M28 14l6-7" stroke-width="10"/><path d="M4 41h34" stroke-width="3"/></svg></button>
+<button id="brake" aria-label="ترمز و دنده عقب"><svg width="62" height="66" viewBox="0 0 76 78"><path d="M33 0h10v24H33z" fill="#4a5661"/><rect class="pl" x="3" y="20" width="70" height="55" rx="12"/><path d="M14 33h48M14 46h48M14 59h48" stroke="#27313a" stroke-width="5" stroke-linecap="round"/></svg></button>
+<button id="gas" aria-label="گاز"><svg width="48" height="106" viewBox="0 0 56 124"><path class="pl" d="M13 4h30q8 0 9 9l3 99q0 9-9 9H10q-9 0-9-9L4 13q1-9 9-9z"/><path d="M16 18v90M28 18v90M40 18v90" stroke="#27313a" stroke-width="5" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+<div id="map" hidden></div>
+<div id="flash"></div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+:root{color-scheme:dark}
+body{margin:0;font-size:14px}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* single dark look: black, charcoal, yellow, orange, white. The stage is always landscape. */
+:root{--ink:#fff;--mute:#b9bec4;--panel:rgba(16,17,19,.82);--line:#4b5058;--go:#ff8a1f;--gold:#ffd23f;color-scheme:dark}
+html,body{height:100%}
+body{background:#0c0d0f;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+button{font-family:inherit;color:var(--ink);cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+button:focus-visible{outline:3px solid var(--gold)}
+button.on,button.go{background:var(--go);border-color:var(--go);color:#17100a;font-weight:700}
+button:disabled{opacity:.45}
+#menu{position:absolute;left:14px;top:0;bottom:0;width:250px;display:flex;flex-direction:column;justify-content:center;gap:8px;direction:rtl}
+#menu h1{margin:0;font-size:36px;font-weight:900;line-height:1.3;text-shadow:0 3px 10px #000}
+h1 em{color:var(--gold);font-style:normal}
+#menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#menu .grid button{padding:9px 4px;font-weight:700}
+#menu .go{font-size:18px;padding:11px}
+#wallet{font-size:12px;color:var(--gold)}
+#panel{position:absolute;right:10px;top:8px;bottom:8px;width:min(52%,400px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;direction:rtl;font-size:12px;line-height:1.7;touch-action:pan-y}
+#panel h2{margin:0 0 6px;font-size:16px;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
+.sw{width:32px;height:32px;border-radius:16px;border:2px solid #fff;padding:0}
+#pad{position:absolute;inset:0;pointer-events:none;direction:ltr}
+#pad button,.stick{pointer-events:auto;touch-action:none}
+.stick{position:absolute;bottom:12px;width:116px;height:116px;border-radius:50%;background:rgba(16,17,19,.55);border:2px solid var(--line)}
+.stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:var(--go);pointer-events:none;display:flex;align-items:center;justify-content:center;color:#17100a}
+#drive{left:14px}#wheel{position:absolute;left:14px;bottom:10px;width:136px;height:136px;border-radius:50%;pointer-events:auto;touch-action:none}
+#pedals{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;align-items:flex-end}
+#pedals button{background:none;border:0;padding:0;line-height:0}
+#hand{width:44px;height:52px;background:var(--panel)!important;border:1px solid var(--line)!important}
+#hand.on{background:var(--go)!important}
+.pl{fill:#c6ccd2;stroke:#6a737c;stroke-width:3}#pedals .on .pl{fill:var(--go)}
+#tools{position:absolute;right:8px;top:6px;display:flex;gap:5px}
+#tools button{width:40px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:11px}
+#hud{position:absolute;left:8px;top:6px;width:150px;background:var(--panel);border-radius:10px;padding:3px 8px;direction:rtl;font-size:10px}
+.g{display:flex;align-items:center;gap:5px}.g span{width:42px}
+.g b{flex:1;height:6px;background:#000;border-radius:3px;overflow:hidden}.g b i{display:block;height:100%;background:var(--go)}
+#mini{position:absolute;left:8px;top:92px;width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);pointer-events:auto}
+#info{position:absolute;left:170px;right:170px;top:48px;text-align:center;direction:rtl;font-weight:700;font-size:13px;text-shadow:0 2px 4px #000}
+#map{position:absolute;inset:8px;background:var(--panel);border-radius:12px;display:flex;gap:10px;padding:10px;direction:rtl;font-size:12px}
+#map canvas{height:100%;aspect-ratio:1;touch-action:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#rain{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#photos img{width:120px;border-radius:6px}
