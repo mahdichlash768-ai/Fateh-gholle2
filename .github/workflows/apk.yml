@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -20,28 +22,9 @@ jobs:
           for f in index.html js/game.js css/style.css css/fonts.css lib/three.min.js fonts/Vazirmatn-Regular.woff2 fonts/Vazirmatn-Bold.woff2 fonts/Vazirmatn-Black.woff2; do
             grep -q "assets/$f" <<< "$list" || { echo "MISSING $f"; exit 1; }
           done
-      - name: Make a single-file offline HTML
+      - name: Publish the APK for direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import base64, pathlib
-          a = pathlib.Path("app/src/main/assets")
-          read = lambda p: (a / p).read_text(encoding="utf-8")
-          fonts = read("css/fonts.css")
-          for n in ("Regular", "Bold", "Black"):
-              data = base64.b64encode((a / f"fonts/Vazirmatn-{n}.woff2").read_bytes()).decode()
-              fonts = fonts.replace(f"../fonts/Vazirmatn-{n}.woff2", "data:font/woff2;base64," + data)
-          html = read("index.html")
-          for old, new in (
-              ('<link rel="stylesheet" href="css/fonts.css">', "<style>" + fonts + "</style>"),
-              ('<link rel="stylesheet" href="css/style.css">', "<style>" + read("css/style.css") + "</style>"),
-              ('<script src="lib/three.min.js"></script>', "<script>" + read("lib/three.min.js") + "</script>"),
-              ('<script src="js/game.js"></script>', "<script>" + read("js/game.js") + "</script>"),
-          ):
-              assert old in html, old
-              html = html.replace(old, new)
-          pathlib.Path("FatehGholle-offline.html").write_text(html, encoding="utf-8")
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FatehGholle-offline-html
-          path: FatehGholle-offline.html
+          cp app/build/outputs/apk/debug/app-debug.apk FatehGholle2.apk
+          gh release create "v2.0-${{ github.run_number }}" FatehGholle2.apk --title "فاتح قله ۲" --notes "فایل FatehGholle2.apk را دانلود و نصب کن. بازی آفلاین است." --latest
