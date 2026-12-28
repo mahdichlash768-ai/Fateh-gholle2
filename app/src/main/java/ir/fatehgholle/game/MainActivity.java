@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // saved progress
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
