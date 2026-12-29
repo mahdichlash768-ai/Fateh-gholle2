@@ -729,7 +729,7 @@ credits(){return '<h2>سازندگان</h2><b>سید مهدی موسوی</b><br>
 function ui(){const playing=mode==='play',camping=mode==='camp';
  $('menu').style.display=playing||camping||panel?'none':'';$('pad').hidden=!playing;$('camp').hidden=!camping;
  const p=$('panel');p.hidden=playing||camping||!panel;if(!p.hidden){const y=p.scrollTop,same=p.dataset.p===panel;p.innerHTML='<button data-a="close" style="float:left">✕</button>'+PANELS[panel]();p.dataset.p=panel;p.scrollTop=same?y:0}
- $('wallet').textContent=`نسخه ۴ · ${P.money} سکه · سطح ${1+(P.xp/300|0)} · ${CARS[P.car].n}`;
+ $('wallet').textContent=`نسخه ۵ · ${P.money} سکه · سطح ${1+(P.xp/300|0)} · ${CARS[P.car].n}`;
  const inside=!playing&&['garage','vehicles','custom'].includes(panel);room.visible=inside;
  for(const [a,on] of[['four',four],['gear',gear>0],['lamp',lights]])$('tools').querySelector(`[data-a="${a}"]`).classList.toggle('on',on);
  const b=P.set.btn;$('drive').style.zoom=$('pedals').style.zoom=$('wheel').style.zoom=b;$('wheel').hidden=P.set.ctrl==='stick';$('drive').hidden=P.set.ctrl!=='stick';
@@ -805,6 +805,17 @@ void main(){vec2 d=vUv-vec2(.5,.55);float keep=smoothstep(.16,.5,length((vUv-car
 if(blur>.002){for(int i=0;i<6;i++)c+=texture2D(t,vUv-d*blur*keep*float(i)/5.).rgb;c/=6.;}else c=texture2D(t,vUv).rgb;
 if(rays>0.){vec2 st=(sun-vUv)/24.,p=vUv;float w=1.;vec3 r=vec3(0.);for(int i=0;i<24;i++){p+=st;vec3 s=texture2D(t,clamp(p,0.,1.)).rgb;r+=min(max(s-.9,0.),vec3(.5))*w*smoothstep(.45,.65,p.y);w*=.93;}c+=r*rays*.05;}
 c*=1.05;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`}));quadScene.add(quad)}
+let noPost=false,failed=false;
+function say(msg){if(failed)return;failed=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#300;color:#fff;border:2px solid #f66;border-radius:10px;padding:10px;font:13px sans-serif;direction:rtl;user-select:text';
+ d.textContent='خطا در اجرای بازی. از این صفحه عکس بگیر و بفرست: '+msg;document.body.appendChild(d)}
+addEventListener('error',e=>say((e.message||'error')+' @'+(e.lineno||0)));
+function gpu(){try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}catch(e){return '?'}}
+/* some phone GPUs draw nothing with one of the effects: look at the finished frame and step down until it shows */
+function black(){try{const gl=renderer.getContext(),p=new Uint8Array(4),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;return [[.5,.5],[.15,.85],[.85,.85],[.5,.92],[.65,.3]].every(([x,y])=>{gl.readPixels(w*x|0,h*y|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return p[0]+p[1]+p[2]<6})}catch(e){return false}}
+function rescue(step){if(!black())return;
+ if(step===0){noPost=true;setPost(false)}
+ else if(step===1){renderer.shadowMap.enabled=false;scene.traverse(o=>{const m=o.material;if(!m)return;if(m.onBeforeCompile&&m.isMeshStandardMaterial){m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'plain'}m.needsUpdate=true})}
+ else say('تصویر سیاه · '+gpu())}
 function setPost(on){if(on===post)return;post=on;renderer.toneMapping=on?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.outputEncoding=on?THREE.LinearEncoding:THREE.sRGBEncoding;
  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
 function draw(){
@@ -826,10 +837,11 @@ function resize(){const vw=innerWidth,vh=document.body.clientHeight||innerHeight
  const s=$('stage').style;s.width=W+'px';s.height=H+'px';s.transform=rot?`translateX(${vw}px) rotate(90deg)`:'none';
  $('rain').width=W;$('rain').height=H;
  const g=P.set.gfx;renderer.setPixelRatio(Math.min(devicePixelRatio,g==='low'?.75:g==='medium'?1.25:g==='high'?1.6:2));renderer.setSize(W,H,false);camera.aspect=W/H;
- setPost(g!=='low'&&renderer.capabilities.isWebGL2);const pr=renderer.getPixelRatio(),bw=Math.floor(W*pr),bh=Math.floor(H*pr);rtMain.setSize(bw,bh);rtRefl.setSize(bw>>1,bh>>1);U.uRes.value.set(bw,bh);
+ setPost(g!=='low'&&renderer.capabilities.isWebGL2&&!noPost);const pr=renderer.getPixelRatio(),bw=Math.floor(W*pr),bh=Math.floor(H*pr);rtMain.setSize(bw,bh);rtRefl.setSize(bw>>1,bh>>1);U.uRes.value.set(bw,bh);
  sun.castShadow=g!=='low';const ms=g==='ultra'?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  camera.updateProjectionMatrix();ui()}
 function start(){
+ $('c').addEventListener('webglcontextlost',()=>say('کارت گرافیک متوقف شد (حافظه کم)'));
  renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:P.set.gfx==='low',powerPreference:'high-performance'});
  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  scene=new THREE.Scene();scene.background=new THREE.Color(0x8fb8e8);scene.fog=new THREE.Fog(0x8fb8e8,90,420);camera=new THREE.PerspectiveCamera(55,2,.25,1500);
@@ -853,6 +865,7 @@ function start(){
   for(const v of veg)v.m.visible=Math.hypot(v.x-camera.position.x,v.z-camera.position.z)<(v.lim?Math.min(95,reach*.45):reach)+40;
   mirrors();draw();
   if(++frames===5&&[...(renderer.info.programs||[])].some(p=>p.diagnostics&&!p.diagnostics.runnable)){scene.traverse(o=>{const m=o.material;if(m&&m.onBeforeCompile&&m.isMeshStandardMaterial){m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'plain';m.needsUpdate=true}})}
+  if(frames===20||frames===45||frames===70)rescue((frames-20)/25);
   if(wantShot){wantShot=false;shot()}
   if(mode==='play'&&tick>.1){tick=0;$('g-fuel').style.width=S.fuel+'%';$('g-hp').style.width=S.hp+'%';$('g-bog').style.width=S.bog*100+'%';
    const dir=['شرق','شمال شرق','شمال','شمال غرب','غرب','جنوب غرب','جنوب','جنوب شرق'][((Math.round(S.yaw/(Math.PI/4))%8)+8)%8];
@@ -1181,4 +1194,4 @@ function glow(){if(camp){return}
  glowL.position.set(best.x-4,height(best.x,best.z)+1.5,best.z);glowL.color.setHex(0xff8830);glowL.intensity=1.2;glowL.distance=18}
 function noiseTexture(){const n=256,d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){d[i*4]=Math.random()*256;d[i*4+3]=255}
  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
-try{start()}catch(e){console.error(e);$('wallet').textContent='نمایش سه‌بعدی روی این دستگاه باز نشد.';if(window.__test)throw e}
+try{start()}catch(e){console.error(e);say(e.message);$('wallet').textContent='نمایش سه‌بعدی روی این دستگاه باز نشد.';if(window.__test)throw e}
