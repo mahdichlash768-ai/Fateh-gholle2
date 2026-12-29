@@ -182,7 +182,7 @@ function points(n,size,color){const g=new THREE.BufferGeometry();g.setAttribute(
 function instanced(list,geo,m,place,cell=80){const off=cell>80?cell/2:0,tiles={};list.forEach(o=>{const k=Math.floor((o.x+off)/cell)+','+Math.floor((o.z+off)/cell);(tiles[k]||(tiles[k]=[])).push(o)});
  const d=new THREE.Object3D();for(const k in tiles){const a=tiles[k],im=new THREE.InstancedMesh(cullable(geo,a,place),m,a.length);
   a.forEach((o,i)=>{d.rotation.set(0,0,0);d.scale.set(1,1,1);place(d,o,i);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
-  im.receiveShadow=true;scene.add(im);const [x,z]=k.split(',');veg.push({m:im,x:+x*cell-off+cell/2,z:+z*cell-off+cell/2})}}
+  im.receiveShadow=true;im.frustumCulled=true;scene.add(im);const [x,z]=k.split(',');veg.push({m:im,x:+x*cell-off+cell/2,z:+z*cell-off+cell/2})}}
 const U={uNoise:{value:null},uWet:{value:.15},uRefl:{value:null},uRes:{value:null},uOn:{value:0},uTime:{value:0},uMist:{value:null}};
 function wetShader(sh){Object.assign(sh.uniforms,U);
  sh.vertexShader='attribute float road;varying float vRoad;varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRoad=road;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -251,7 +251,7 @@ function sampleArea(){
  const keep=Math.max(1,seed),spot=(min,span)=>{for(let i=0;i<20;i++){const z=-24-rnd()*66,d=(min+rnd()*span)*(rnd()<.5?-1:1),x=trailX(z)+d;if(!CAMPS.concat(CHESTS).some(c=>Math.hypot(x-c.x,z-c.z)<6))return{x,z}}return null};
  const stone=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,flatShading:true,normalMap:crackNormal(),normalScale:new THREE.Vector2(1.4,1.4)});
  const cast=()=>{const v=veg[veg.length-1];if(v)v.m.castShadow=true};
- const scatter=(geo,mt,list,place,shadow)=>{const n=veg.length;instanced(list,geo,mt,place,200);if(shadow)for(let i=n;i<veg.length;i++)veg[i].m.castShadow=true};
+ const scatter=(geo,mt,list,place,shadow)=>{const n=veg.length;instanced(list,geo,mt,place,shadow?80:200);if(shadow)for(let i=n;i<veg.length;i++)veg[i].m.castShadow=true};
  const sit=(lift,sc)=>(d,o,i)=>{const k=o.k*(sc||1);d.position.set(o.x,height(o.x,o.z)+lift*k,o.z);d.scale.setScalar(k);d.rotation.set(0,i*2.4,0)};
  const make=(n,min,span,k0,k1)=>{const a=[];for(let i=0;i<n;i++){const p=spot(min,span);if(p){p.k=k0+rnd()*k1;a.push(p)}}return a};
  /* trees: the ones that already collide, plus more */
@@ -457,15 +457,19 @@ function warper(D,s){const{h,y,low,top}=D,b=D.c.b,belt=y+.42;
   if(oy>top-.12)p.y+=s.crown*1.3*across*(1-.5*Math.min(1,sx*sx))-.02*Math.min(1,az*az);
   p.z*=w;return p}}
 /* long triangles are cut up first, otherwise a flat panel has no points in the middle to bend */
-function tessellate(g,max){const src=g.index?g.toNonIndexed():g,P0=src.attributes.position.array,N=src.attributes.normal.array,T=src.attributes.uv&&src.attributes.uv.array,out=[],stack=[],m2=max*max;
+function tessellate(g,max,f){const src=g.index?g.toNonIndexed():g,P0=src.attributes.position.array,N=src.attributes.normal.array,T=src.attributes.uv&&src.attributes.uv.array,out=[],stack=[],m2=max*max;
  const vert=i=>[P0[i*3],P0[i*3+1],P0[i*3+2],N[i*3],N[i*3+1],N[i*3+2],T?T[i*2]:0,T?T[i*2+1]:0],d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
  for(let i=0;i<P0.length/3;i+=3)stack.push([vert(i),vert(i+1),vert(i+2)]);
- while(stack.length){const t=stack.pop(),l=[d2(t[0],t[1]),d2(t[1],t[2]),d2(t[2],t[0])],k=l[0]>=l[1]&&l[0]>=l[2]?0:l[1]>=l[2]?1:2;
-  if(!(l[k]>m2)||out.length>60000){out.push(t[0],t[1],t[2]);continue}
-  const a=t[k],b=t[(k+1)%3],c=t[(k+2)%3],mid=a.map((v,i)=>(v+b[i])/2);stack.push([a,mid,c],[mid,b,c])}
+ while(stack.length){const t=stack.pop(),l=[d2(t[0],t[1]),d2(t[1],t[2]),d2(t[2],t[0])];
+  /* cut the longest edge that is both long and, once bent, visibly off the curve */
+  let e=-1;if(out.length<=60000)for(let i=0;i<3;i++)if(l[i]>m2&&(e<0||l[i]>l[e])&&(!f||sags(t[i],t[(i+1)%3],f)))e=i;
+  if(e<0){out.push(t[0],t[1],t[2]);continue}
+  const a=t[e],b=t[(e+1)%3],c=t[(e+2)%3],mid=a.map((v,i)=>(v+b[i])/2);stack.push([a,mid,c],[mid,b,c])}
  const P1=new Float32Array(out.length*3),N1=new Float32Array(out.length*3),T1=new Float32Array(out.length*2);
  out.forEach((v,i)=>{P1.set([v[0],v[1],v[2]],i*3);N1.set([v[3],v[4],v[5]],i*3);T1.set([v[6],v[7]],i*2)});
  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(P1,3));q.setAttribute('normal',new THREE.BufferAttribute(N1,3));q.setAttribute('uv',new THREE.BufferAttribute(T1,2));return q}
+/* would a straight edge stand off the curve by more than 6 mm? decided per edge, so neighbours agree and no cracks open */
+function sags(a,b,f){const A=f(new THREE.Vector3(a[0],a[1],a[2])),B=f(new THREE.Vector3(b[0],b[1],b[2]));for(const k of[.25,.5,.75]){const p=f(new THREE.Vector3(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k));if(p.distanceToSquared(A.clone().lerp(B,k))>3.6e-5)return true}return false}
 /* bends points and turns the normals with them, so rounded edges stay smooth */
 function bend(g,f){const P0=g.attributes.position.array,N=g.attributes.normal.array,e=.004,p=new THREE.Vector3(),q=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],o=new THREE.Vector3(),J=new THREE.Matrix3(),n=new THREE.Vector3();
  for(let i=0;i<P0.length;i+=3){p.set(P0[i],P0[i+1],P0[i+2]);o.copy(p);f(o);for(let a=0;a<3;a++){q[a].copy(p);q[a].setComponent(a,q[a].getComponent(a)+e);f(q[a]).sub(o).divideScalar(e)}
@@ -484,9 +488,8 @@ const hook=sh=>{Object.assign(sh.uniforms,CW);sh.vertexShader='uniform mat4 uCar
 function weathered(m){
  m.onBeforeCompile=sh=>{hook(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
  {vec2 p=vec2(vC.x+vC.z*.73,vC.y+vC.z*.31);float n1=nz(p*.011),n2=nz(p*.063),up=vN.y;
- vec2 hit=vec2(vC.x*.018+vC.z*.011,vC.y*.16+vC.x*.004);
  float dm=uDmg.x*smoothstep(.45,.95,vC.x/uHalf)+uDmg.y*smoothstep(.45,.95,-vC.x/uHalf)+uDmg.z*smoothstep(.6,.9,-vC.z)+uDmg.w*smoothstep(.6,.9,vC.z);
- if(dm>.02){float sc=step(1.-.15*min(1.,dm),nz(hit))*step(.45,n1+.25);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.18*min(1.,dm)*n1),vec3(.42),sc);roughnessFactor=mix(roughnessFactor,.55,sc);}
+ if(dm>.02){vec2 hit=vec2(vC.x*.018+vC.z*.011,vC.y*.16+vC.x*.004);float sc=step(1.-.15*min(1.,dm),nz(hit))*step(.45,n1+.25);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.18*min(1.,dm)*n1),vec3(.42),sc);roughnessFactor=mix(roughnessFactor,.55,sc);}
  if(uRain>.01){float wall=1.-abs(up);diffuseColor.rgb*=1.-.16*uRain;roughnessFactor*=1.-.6*uRain;
   vec2 g=p*19.,id=floor(g);float h=nz((id+.5)/256.),j=nz((id.yx+91.5)/256.)-.5;float drop=step(.7,h)*smoothstep(.34*h,.08,length(fract(g)-.5-j*.4));
   float cx=(vC.x+vC.z)*11.,ch=nz(vec2((floor(cx)+.5)/256.,.37));float run=step(.72,ch)*smoothstep(.16,.02,abs(fract(cx)-.5))*smoothstep(.55,1.,fract(vC.y*1.1+uTime*(.35+ch*.5)))*wall;
@@ -845,7 +848,7 @@ credits(){return '<h2>سازندگان</h2><b>سید مهدی موسوی</b><br>
 function ui(){const playing=mode==='play',camping=mode==='camp';
  $('menu').style.display=playing||camping||panel?'none':'';$('pad').hidden=!playing;$('camp').hidden=!camping;
  const p=$('panel');p.hidden=playing||camping||!panel;if(!p.hidden){const y=p.scrollTop,same=p.dataset.p===panel;p.innerHTML='<button data-a="close" style="float:left">✕</button>'+PANELS[panel]();p.dataset.p=panel;p.scrollTop=same?y:0}
- $('wallet').textContent=`نسخه ۶ · ${P.money} سکه · سطح ${1+(P.xp/300|0)} · ${CARS[P.car].n}`;
+ $('wallet').textContent=`نسخه ۷ · ${P.money} سکه · سطح ${1+(P.xp/300|0)} · ${CARS[P.car].n}`;
  const inside=!playing&&['garage','vehicles','custom'].includes(panel);room.visible=inside;
  for(const [a,on] of[['four',four],['gear',gear>0],['lamp',lights]])$('tools').querySelector(`[data-a="${a}"]`).classList.toggle('on',on);
  const b=P.set.btn;$('drive').style.zoom=$('pedals').style.zoom=$('wheel').style.zoom=b;$('wheel').hidden=P.set.ctrl==='stick';$('drive').hidden=P.set.ctrl!=='stick';
@@ -934,11 +937,13 @@ function rescue(step){if(!black())return;
  else say('تصویر سیاه · '+gpu())}
 function setPost(on){if(on===post)return;post=on;renderer.toneMapping=on?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.outputEncoding=on?THREE.LinearEncoding:THREE.sRGBEncoding;
  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function puddlesNear(){if(U.uWet.value>.35||mode!=='play')return true;const x=car.position.x,z=car.position.z;
+ for(let i=0;i<13;i++){const q=i*.524,r=i<12?9:0;if(surf(x+Math.cos(q)*r,z+Math.sin(q)*r)==='asphalt')return true}return false}
 function draw(){
  const w=WEATHER[weather][7],goal=w==='storm'?1:w==='rain'?.8:w?.3:.15;U.uWet.value+=(goal-U.uWet.value)*.02;U.uTime.value=performance.now()/1000%1000;
  if(post)U.uMist.value.copy(scene.fog.color);else U.uMist.value.setHex(WEATHER[weather][1]);
  U.uOn.value=0;
- if(post&&!room.visible){
+ if(post&&!room.visible&&puddlesNear()){
   const bg=scene.background,y=car.position.y+.03;scene.background=null;renderer.setClearColor(0x000000,0);camera.layers.set(1);renderer.shadowMap.autoUpdate=false;
   rig.scale.y=-1;rig.position.y=2*y;renderer.setRenderTarget(rtRefl);renderer.clear();renderer.render(scene,camera);
   rig.scale.y=1;rig.position.y=0;camera.layers.set(0);scene.background=bg;renderer.setClearColor(0x000000,1);renderer.shadowMap.autoUpdate=true;U.uOn.value=1}
