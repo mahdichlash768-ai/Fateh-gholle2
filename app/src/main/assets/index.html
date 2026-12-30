@@ -15,7 +15,7 @@
 <nav id="menu">
 <div id="labels" aria-hidden="true"></div>
 <div id="logo"><svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor" aria-hidden="true"><path d="M1 20L9 6l3 5 2.500-3.500L23 20z"/></svg><h1>فاتح <em>قله</em></h1><small>FATEH GHOLLE</small><div id="wallet"></div></div>
-<div id="chips"><button data-p="fuel" aria-label="بنزین">⛽ <b id="m-fuel">100%</b> <i>+</i></button><button data-p="missions" aria-label="سکه"><u>●</u> <b id="m-coin">0</b> <i>+</i></button><button data-p="settings" aria-label="تنظیمات">⚙</button></div>
+<div id="chips"><button data-p="fuel" aria-label="بنزین">⛽ <b id="m-fuel">100%</b> <i>+</i></button><button data-p="missions" aria-label="سکه"><u>●</u> <b id="m-coin">0</b> <i>+</i></button><button data-p="multi" aria-label="چندنفره">👥 چندنفره</button><button data-p="music" aria-label="موسیقی من">🎵</button><button data-p="settings" aria-label="تنظیمات">⚙</button></div>
 <div id="bar"><button id="back" data-a="menuview" aria-label="تغییر نمای منو">❮</button>
 <button class="tab " dir="rtl" data-p="garage"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5 11l1.6-4.4A2 2 0 018.5 5h7a2 2 0 011.9 1.600L19 11a2 2 0 012 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 012-2zm2.200 0h9.600l-1.2-4H8.400zM6 14v2h3v-2zm9 0v2h3v-2z"/></svg><span>گاراژ خودروها</span></button><button class="tab " dir="rtl" data-p="mapset"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 00-6 6c0 4.500 6 11 6 11s6-6.500 6-11a6 6 0 00-6-6zm0 8.500a2.500 2.500 0 110-5 2.500 2.500 0 010 5zM3 19l4-1.500 1 1.500-4 2zm18 0l-4-1.500-1 1.500 4 2z"/></svg><span>شخصی‌سازی نقشه</span></button><button class="tab go" dir="rtl" data-a="play"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M1 20L9 6l3 5 2.500-3.500L23 20zm6-10.500L9 12l2-2.500L9 6z"/></svg><span>شروع ماجراجویی</span></button><button class="tab " dir="rtl" data-p="missions"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 2h8v3H8zM5 4h2v3h10V4h2v18H5zm3 6v2h8v-2zm0 4v2h8v-2z"/></svg><span>ماموریت‌ها</span></button><button class="tab " dir="rtl" data-p="guide"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M2 4c3-1 7-1 9 1v15c-2-2-6-2-9-1zm20 0c-3-1-7-1-9 1v15c2-2 6-2 9-1z"/></svg><span>راهنمای سازندگان</span></button><button class="tab " dir="rtl" data-p="fuel"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M4 3h10v18h1v2H3v-2h1zm2 2v6h6V5zm10 1l4 4v8a2 2 0 01-4 0v-4h-1v-2h1a2 2 0 012 2v4h.500v-7L15 8z"/></svg><span>بنزین</span></button>
 </div>
@@ -29,6 +29,10 @@
 <div id="speed"></div></div>
 <canvas id="mini" width="168" height="168" aria-label="نقشه کوچک"></canvas>
 <div id="info" aria-live="polite"></div>
+<div id="social" hidden></div>
+<div id="chatlog" hidden></div>
+<div id="mhud" dir="ltr" hidden></div>
+<div id="sside"><button data-mp="open" aria-label="چندنفره">👥</button><button id="chatbtn" data-mp="chat" aria-label="گفت‌وگو" hidden>💬</button></div>
 <div id="tools"></div>
 <button id="campbtn" data-a="camp" hidden>⛺ کمپ</button>
 <button id="recover" data-a="recover" hidden>↻ بازیابی خودرو</button>
@@ -43,6 +47,7 @@
 <div id="map" hidden></div>
 <div id="camp" hidden></div>
 <div id="flash"></div>
+<input id="mfile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" multiple hidden>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="js/game.js"></script>
