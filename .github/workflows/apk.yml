@@ -48,4 +48,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk FatehGholle2.apk
-          gh release create "v9.0-${{ github.run_number }}" FatehGholle2.apk FatehGholle2-offline.html --title "فاتح قله ۲" --notes "FatehGholle2.apk را نصب کن، یا FatehGholle2-offline.html را دانلود و در مرورگر باز کن. هر دو آفلاین هستند." --latest
+          gh release create "v10.0-${{ github.run_number }}" FatehGholle2.apk FatehGholle2-offline.html --title "فاتح قله ۲" --notes "FatehGholle2.apk را نصب کن، یا FatehGholle2-offline.html را دانلود و در مرورگر باز کن. هر دو آفلاین هستند." --latest
