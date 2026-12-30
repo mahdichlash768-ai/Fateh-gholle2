@@ -24,6 +24,9 @@ h1 em{color:var(--gold);font-style:normal}
 #panel::-webkit-scrollbar{width:6px}#panel::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
 #panel,#panel *,#menu,#menu *,#mapside,#mapside *{touch-action:none}
 #panel h2{margin:0 0 6px;font-size:16px;color:var(--gold)}
+#panel{border-color:#6b5a34;background:linear-gradient(160deg,rgba(38,33,25,.92),rgba(14,15,16,.9));box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#panel h2{border-bottom:5px solid transparent;border-image:repeating-linear-gradient(-45deg,#ffd23f 0 8px,#17140c 8px 16px) 5;padding-bottom:4px}
+button{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.35)}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
 .sw{width:32px;height:32px;border-radius:16px;border:2px solid #fff;padding:0}
