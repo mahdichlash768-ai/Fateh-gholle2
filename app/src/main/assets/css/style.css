@@ -48,6 +48,7 @@ h1 em{color:var(--gold);font-style:normal}
 #map canvas{height:100%;aspect-ratio:1;touch-action:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #mapside{overflow:auto;min-height:0}
+#recover{position:absolute;left:50%;transform:translateX(-50%);top:34%;font-size:15px;font-weight:700;padding:11px 20px;pointer-events:auto}
 #campbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;font-size:14px;font-weight:700;padding:9px 18px;pointer-events:auto}
 #camp{position:absolute;inset:0;pointer-events:none;direction:rtl}#camp button{pointer-events:auto}#skip{position:absolute;left:14px;bottom:14px;font-size:14px;padding:9px 18px}
 #camp .card{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:14px;align-items:center;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:12px;pointer-events:auto}
